@@ -1,0 +1,38 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global Safety Net: Deny all reads and writes by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'mesiya976@gmail.com' ||
+        firestore.exists(/databases/ai-studio-9674b8d0-c3e6-476b-8f9b-997588c2d0a4/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidPigeonImage() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Pigeon images: publicly viewable on the storefront, writable only by verified admins
+    match /pigeons/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidPigeonImage();
+      allow delete: if isAdmin();
+    }
+  }
+}

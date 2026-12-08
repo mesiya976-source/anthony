@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "PigeonListing": {
+      "title": "PigeonListing",
+      "description": "A racing or fancy pigeon listing displayed on the AASH LOFT PESALAI, MANNAR storefront and managed from the owner admin dashboard.",
+      "type": "object",
+      "properties": {
+        "nameEn": {
+          "type": "string",
+          "description": "Pigeon name in English",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "nameTa": {
+          "type": "string",
+          "description": "Pigeon name in Tamil",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "breedEn": {
+          "type": "string",
+          "description": "Breed name in English",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "breedTa": {
+          "type": "string",
+          "description": "Breed name in Tamil",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["racing", "fancy"],
+          "description": "Primary pigeon classification"
+        },
+        "ageEn": {
+          "type": "string",
+          "description": "Age label in English",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "ageTa": {
+          "type": "string",
+          "description": "Age label in Tamil",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "priceLkr": {
+          "type": "number",
+          "description": "Listing price in Sri Lankan Rupees (LKR)"
+        },
+        "descriptionEn": {
+          "type": "string",
+          "description": "Detailed lineage and physical description in English",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "descriptionTa": {
+          "type": "string",
+          "description": "Detailed lineage and physical description in Tamil",
+          "minLength": 1,
+          "maxLength": 1600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "sold"],
+          "description": "Availability status"
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "HTTPS URL or bundled asset path for the pigeon photograph",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "ringNumber": {
+          "type": "string",
+          "description": "Optional band or ring identifier",
+          "maxLength": 40
+        },
+        "plumageColor": {
+          "type": "string",
+          "description": "Feather coloration note",
+          "maxLength": 80
+        },
+        "isDemo": {
+          "type": "boolean",
+          "description": "Marks sample demonstration listings"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the admin user who created the listing",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "nameEn",
+        "nameTa",
+        "breedEn",
+        "breedTa",
+        "category",
+        "ageEn",
+        "ageTa",
+        "priceLkr",
+        "descriptionEn",
+        "descriptionTa",
+        "status",
+        "photoUrl",
+        "isDemo",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable bilingual storefront copy and business contact details for AASH LOFT PESALAI, MANNAR.",
+      "type": "object",
+      "properties": {
+        "heroTitleEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "heroTitleTa": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "heroSubtitleEn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "heroSubtitleTa": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "heroTaglineEn": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "heroTaglineTa": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "aboutTitleEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "aboutTitleTa": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "aboutBodyEn": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "aboutBodyTa": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "racingIntroEn": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "racingIntroTa": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "fancyIntroEn": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "fancyIntroTa": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "whatsappNumber": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "locationEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "locationTa": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "announcementEn": { "type": "string", "maxLength": 240 },
+        "announcementTa": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "heroTitleEn",
+        "heroTitleTa",
+        "heroSubtitleEn",
+        "heroSubtitleTa",
+        "heroTaglineEn",
+        "heroTaglineTa",
+        "aboutTitleEn",
+        "aboutTitleTa",
+        "aboutBodyEn",
+        "aboutBodyTa",
+        "racingIntroEn",
+        "racingIntroTa",
+        "fancyIntroEn",
+        "fancyIntroTa",
+        "ownerName",
+        "phone",
+        "whatsappNumber",
+        "locationEn",
+        "locationTa",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized loft administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/pigeons/{pigeonId}": {
+      "schema": { "$ref": "#/entities/PigeonListing" },
+      "description": "Publicly readable catalog of racing and fancy pigeons; write-restricted to verified administrators."
+    },
+    "/site_content/{contentId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable editable bilingual website copy; write-restricted to verified administrators."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role directory restricted solely to verified administrators."
+    }
+  }
+}

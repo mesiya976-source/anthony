@@ -1,0 +1,220 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all paths unless explicitly permitted
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Security Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'mesiya976@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStrLen(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidPigeon(data) {
+      return isStrLen(data.nameEn, 1, 120)
+        && isStrLen(data.nameTa, 1, 160)
+        && isStrLen(data.breedEn, 1, 100)
+        && isStrLen(data.breedTa, 1, 140)
+        && (data.category in ['racing', 'fancy'])
+        && isStrLen(data.ageEn, 1, 60)
+        && isStrLen(data.ageTa, 1, 80)
+        && (data.priceLkr is number && data.priceLkr >= 0 && data.priceLkr <= 10000000)
+        && isStrLen(data.descriptionEn, 1, 1200)
+        && isStrLen(data.descriptionTa, 1, 1600)
+        && (data.status in ['available', 'sold'])
+        && isStrLen(data.photoUrl, 1, 2048)
+        && (!('ringNumber' in data) || isStrLen(data.ringNumber, 0, 40))
+        && (!('plumageColor' in data) || isStrLen(data.plumageColor, 0, 80))
+        && (data.isDemo is bool)
+        && isStrLen(data.createdBy, 1, 128)
+        && (data.createdAt is timestamp)
+        && (data.updatedAt is timestamp);
+    }
+
+    function hasRequiredPigeonKeys(data) {
+      return data.keys().hasAll([
+        'nameEn', 'nameTa', 'breedEn', 'breedTa', 'category',
+        'ageEn', 'ageTa', 'priceLkr', 'descriptionEn', 'descriptionTa',
+        'status', 'photoUrl', 'isDemo', 'createdBy', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'nameEn', 'nameTa', 'breedEn', 'breedTa', 'category',
+        'ageEn', 'ageTa', 'priceLkr', 'descriptionEn', 'descriptionTa',
+        'status', 'photoUrl', 'ringNumber', 'plumageColor', 'isDemo',
+        'createdBy', 'createdAt', 'updatedAt'
+      ]);
+    }
+
+    function isValidSiteContent(data) {
+      return isStrLen(data.heroTitleEn, 1, 140)
+        && isStrLen(data.heroTitleTa, 1, 200)
+        && isStrLen(data.heroSubtitleEn, 1, 200)
+        && isStrLen(data.heroSubtitleTa, 1, 260)
+        && isStrLen(data.heroTaglineEn, 1, 400)
+        && isStrLen(data.heroTaglineTa, 1, 500)
+        && isStrLen(data.aboutTitleEn, 1, 160)
+        && isStrLen(data.aboutTitleTa, 1, 220)
+        && isStrLen(data.aboutBodyEn, 1, 2000)
+        && isStrLen(data.aboutBodyTa, 1, 2500)
+        && isStrLen(data.racingIntroEn, 1, 800)
+        && isStrLen(data.racingIntroTa, 1, 1000)
+        && isStrLen(data.fancyIntroEn, 1, 800)
+        && isStrLen(data.fancyIntroTa, 1, 1000)
+        && isStrLen(data.ownerName, 1, 100)
+        && isStrLen(data.phone, 7, 24)
+        && isStrLen(data.whatsappNumber, 7, 24)
+        && isStrLen(data.locationEn, 1, 160)
+        && isStrLen(data.locationTa, 1, 200)
+        && (!('announcementEn' in data) || isStrLen(data.announcementEn, 0, 240))
+        && (!('announcementTa' in data) || isStrLen(data.announcementTa, 0, 300))
+        && isStrLen(data.updatedBy, 1, 128)
+        && (data.updatedAt is timestamp);
+    }
+
+    function hasRequiredSiteContentKeys(data) {
+      return data.keys().hasAll([
+        'heroTitleEn', 'heroTitleTa', 'heroSubtitleEn', 'heroSubtitleTa',
+        'heroTaglineEn', 'heroTaglineTa', 'aboutTitleEn', 'aboutTitleTa',
+        'aboutBodyEn', 'aboutBodyTa', 'racingIntroEn', 'racingIntroTa',
+        'fancyIntroEn', 'fancyIntroTa', 'ownerName', 'phone', 'whatsappNumber',
+        'locationEn', 'locationTa', 'updatedBy', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'heroTitleEn', 'heroTitleTa', 'heroSubtitleEn', 'heroSubtitleTa',
+        'heroTaglineEn', 'heroTaglineTa', 'aboutTitleEn', 'aboutTitleTa',
+        'aboutBodyEn', 'aboutBodyTa', 'racingIntroEn', 'racingIntroTa',
+        'fancyIntroEn', 'fancyIntroTa', 'ownerName', 'phone', 'whatsappNumber',
+        'locationEn', 'locationTa', 'announcementEn', 'announcementTa',
+        'updatedBy', 'updatedAt'
+      ]);
+    }
+
+    function isValidAdminUser(data) {
+      return isStrLen(data.email, 3, 160)
+        && isStrLen(data.displayName, 1, 100)
+        && isStrLen(data.addedBy, 1, 128)
+        && (data.createdAt is timestamp);
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Pigeons Catalog (Publicly browsable storefront, Admin-only mutations)
+    match /pigeons/{pigeonId} {
+      allow get: if isValidId(pigeonId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidId(pigeonId)
+        && hasRequiredPigeonKeys(incoming())
+        && isValidPigeon(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(pigeonId)
+        && isValidPigeon(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Toggle Status
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          // Action: Edit Listing Details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nameEn', 'nameTa', 'breedEn', 'breedTa', 'category',
+            'ageEn', 'ageTa', 'priceLkr', 'descriptionEn', 'descriptionTa',
+            'status', 'photoUrl', 'ringNumber', 'plumageColor', 'isDemo', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isAdmin() && isValidId(pigeonId);
+    }
+
+    // 2. Site Content (Publicly readable copy, Admin-only edits)
+    match /site_content/{contentId} {
+      allow get: if isValidId(contentId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidId(contentId)
+        && hasRequiredSiteContentKeys(incoming())
+        && isValidSiteContent(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(contentId)
+        && hasRequiredSiteContentKeys(incoming())
+        && isValidSiteContent(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroTitleEn', 'heroTitleTa', 'heroSubtitleEn', 'heroSubtitleTa',
+          'heroTaglineEn', 'heroTaglineTa', 'aboutTitleEn', 'aboutTitleTa',
+          'aboutBodyEn', 'aboutBodyTa', 'racingIntroEn', 'racingIntroTa',
+          'fancyIntroEn', 'fancyIntroTa', 'ownerName', 'phone', 'whatsappNumber',
+          'locationEn', 'locationTa', 'announcementEn', 'announcementTa',
+          'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(contentId);
+    }
+
+    // 3. Admins Directory (Strictly Admin-only)
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(adminId)
+        && incoming().keys().hasAll(['email', 'displayName', 'addedBy', 'createdAt'])
+        && incoming().keys().hasOnly(['email', 'displayName', 'addedBy', 'createdAt'])
+        && isValidAdminUser(incoming())
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().addedBy == existing().addedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName']);
+
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // 4. Connection health probe
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "AASH LOFT PESALAI, MANNAR",
+  "description": "Royal premium bilingual (Tamil & English) racing pigeon and fancy breed showcase and inventory platform for AASH LOFT PESALAI, MANNAR, owned by P. Anthonythas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
